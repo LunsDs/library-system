@@ -1,0 +1,60 @@
+﻿@model ProfileViewModel
+
+@{
+    ViewData["Title"] = "Mój profil";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8 col-lg-6">
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <h4 class="mb-0">Mój profil</h4>
+            </div>
+
+            <div class="card-body p-4">
+
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small">Nazwa użytkownika</label>
+                    <input type="text" class="form-control bg-light" value="@Model.Username" readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small">Adres e-mail</label>
+                    <input type="text" class="form-control bg-light" value="@Model.Email" readonly />
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-sm-6 mb-3 mb-sm-0">
+                        <label class="form-label text-muted small">Rola w systemie</label>
+                        <input type="text" class="form-control bg-light" value="@Model.Role" readonly />
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label text-muted small">Data dołączenia</label>
+                        <input type="text" class="form-control bg-light" value="@Model.CreatedAt.ToString("dd.MM.yyyy")" readonly />
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-white p-3 d-flex justify-content-end gap-2">
+                <a asp-action="EditProfile" class="btn btn-primary">
+                    Edytuj profil
+                </a>
+                <a asp-action="ChangePassword" class="btn btn-outline-secondary">
+                    Zmień hasło
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
