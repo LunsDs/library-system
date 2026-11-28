@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using LibrarySystem.Models.ViewModels.AdminViewModel;
 using LibrarySystem.Data;
 
 namespace LibrarySystem.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class AdminController : Controller
 {
     //Admin Settings
