@@ -1,0 +1,72 @@
+﻿@model List<LoanHistoryViewModel>
+
+@{
+    ViewData["Title"] = "Historia wypożyczeń";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Historia wypożyczeń</h2>
+            <p class="text-muted mb-0">Archiwum przeczytanych i zwróconych książek oraz rozliczenie opłat.</p>
+        </div>
+        <a asp-action="Profile" class="btn btn-outline-secondary btn-sm">
+            Powrót do profilu
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-light border text-muted p-4 text-center">
+            Brak historii wypożyczeń. Nie zwróciłeś jeszcze żadnej książki.
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Tytuł</th>
+                    <th>Autor</th>
+                    <th>Termin zwrotu</th>
+                    <th>Data oddania</th>
+                    <th>Naliczona kara</th>
+                    <th class="text-end">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@item.Title</td>
+                        <td>@item.Author</td>
+                        <td>@item.DueDate.ToString("dd.MM.yyyy")</td>
+                        <td>@item.ReturnDate.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            @if (item.PenaltyAmount > 0)
+                            {
+                                <span class="text-danger fw-bold">@item.PenaltyAmount.ToString("0.00") zł</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">0,00 zł</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (item.WasLate)
+                            {
+                                <span class="badge bg-danger">Oddana po terminie</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">W terminie</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+</div>
