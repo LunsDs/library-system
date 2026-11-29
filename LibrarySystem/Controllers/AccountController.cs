@@ -254,6 +254,35 @@ namespace LibrarySystem.Controllers
             return RedirectToAction("Loans");
         }
 
+        // History
+        [HttpGet]
+        public IActionResult History()
+        {
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdString, out int userId))
+            {
+                return Unauthorized();
+            }
+
+            var returnedLoans = InMemoryLoanList.Loans
+                .Where(l => l.UserId == userId && l.Status == LoanStatus.Returned)
+                .ToList();
+
+
+            var model = returnedLoans.Select(l => new LoanHistoryViewModel
+            {
+                Title = InMemoryBookList.Books.FirstOrDefault(b => b.Id == l.BookId)?.Title ?? "Nieznana",
+                Author = InMemoryBookList.Books.FirstOrDefault(b => b.Id == l.BookId)?.Author ?? "Nieznany",
+                DueDate = l.DueDate ?? DateTime.Now,
+                ReturnDate = l.ReturnDate ?? DateTime.Now,
+                PenaltyAmount = l.PenaltyAmount,
+                WasLate = (l.ReturnDate.HasValue && l.DueDate.HasValue && l.ReturnDate.Value > l.DueDate.Value)
+            })
+            .ToList();
+
+            return View(model);
+        }
 
 
     }
