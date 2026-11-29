@@ -8,7 +8,6 @@ public class UserLoansViewModel
 
 public class ShelfItemViewModel
 {
-    public int CopyId { get; set; }
     public string Title { get; set; } = string.Empty;
     public string Author { get; set; } = string.Empty;
     public DateTime ReadyUntil { get; set; }

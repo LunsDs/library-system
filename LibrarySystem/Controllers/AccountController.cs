@@ -30,6 +30,8 @@ namespace LibrarySystem.Controllers
                 return NotFound("Nie znaleziono profilu użytkownika.");
             }
 
+            
+
             var model = new ProfileViewModel
             {
                 Username = user.Username,
@@ -97,6 +99,7 @@ namespace LibrarySystem.Controllers
                 ModelState.AddModelError("Username", "Ta nazwa użytkownika jest już zajęta.");
                 return View(model);
             }
+
             user.Username = model.Username;
             user.Email = model.Email;
 
@@ -145,6 +148,7 @@ namespace LibrarySystem.Controllers
             }
 
             var user = InMemoryUserList.Users.FirstOrDefault(u => u.Id == userId);
+
             if (user == null)
             {
                 return NotFound();
@@ -188,7 +192,6 @@ namespace LibrarySystem.Controllers
                .Where(l => l.Status == LoanStatus.ReservedOnShelf)
                .Select(l => new ShelfItemViewModel
                {
-                   CopyId = l.Id,
                    Title = InMemoryBookList.Books.FirstOrDefault(b => b.Id == l.BookId)?.Title ?? "Nieznana",
                    Author = InMemoryBookList.Books.FirstOrDefault(b => b.Id == l.BookId)?.Author ?? "Nieznany",
                    ReadyUntil = l.PickupDeadline ?? DateTime.Now
@@ -209,6 +212,7 @@ namespace LibrarySystem.Controllers
                 })
                 .ToList();
 
+            // obiekt posiadający dwie listy (porzebny bo widoki moga przyjmować tylko jedne @model)
             var model = new UserLoansViewModel();
 
             model.ShelfItems = shelfList;
@@ -217,11 +221,40 @@ namespace LibrarySystem.Controllers
             return View(model);
         }
 
+        //ExtendLoan
         [HttpPost]
-        public IActionResult Loans(int model)
+        [ValidateAntiForgeryToken]
+        public IActionResult ExtendLoan(int Id)
         {
-            return View();
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdString, out int userId))
+            {
+                return Unauthorized();
+            }
+
+            var loan = InMemoryLoanList.Loans.FirstOrDefault(l => l.Id == Id && l.UserId == userId);
+
+            if (loan == null)
+            {
+                return NotFound();
+            }
+
+            if (loan.Status != LoanStatus.Active || !loan.DueDate.HasValue || (loan.DueDate.HasValue && loan.DueDate.Value <= DateTime.Now))
+            {
+                TempData["ErrorMessage"] = "Nie można przedłużyć tego wypożyczenia (przekroczono termin zwrotu).";
+                return RedirectToAction("Loans");
+            }
+
+
+            loan.DueDate = loan.DueDate.Value.AddDays(14);
+
+            TempData["SuccessMessage"] = "Pomyślnie przedłużono termin zwrotu książki o kolejne 14 dni!";
+
+            return RedirectToAction("Loans");
         }
+
+
 
     }
 }

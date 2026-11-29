@@ -1,0 +1,96 @@
+﻿@model UserLoansViewModel
+
+@{
+    ViewData["Title"] = "Moje książki";
+}
+
+<div class="container mt-4">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Moje książki</h2>
+        <a asp-action="Profile" class="btn btn-outline-secondary btn-sm">Powrót do profilu</a>
+    </div>
+
+    <h4 class="mt-4 mb-3">Książki na półce odbiorczej</h4>
+
+    @if (!Model.ShelfItems.Any())
+    {
+        <p class="text-muted">Brak książek oczekujących na odbiór w bibliotece.</p>
+    }
+    else
+    {
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Tytuł</th>
+                    <th>Autor</th>
+                    <th>Termin odbioru</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.ShelfItems)
+                {
+                    <tr>
+                        <td class="fw-bold">@item.Title</td>
+                        <td>@item.Author</td>
+                        <td>Do @item.ReadyUntil.ToString("dd.MM.yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <h4 class="mt-5 mb-3">Aktualnie wypożyczone</h4>
+
+    @if (!Model.ActiveLoans.Any())
+    {
+        <p class="text-muted">Nie masz aktualnie żadnych wypożyczonych książek.</p>
+    }
+    else
+    {
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Tytuł</th>
+                    <th>Autor</th>
+                    <th>Termin zwrotu</th>
+                    <th>Akcja</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.ActiveLoans)
+                {
+                    <tr>
+                        <td class="fw-bold">@item.Title</td>
+                        <td>@item.Author</td>
+                        <td>
+                            @item.DueDate.ToString("dd.MM.yyyy")
+                            @if (!item.CanExtend)
+                            {
+                                <span class="badge bg-danger ms-2">Po terminie</span>
+                            }
+                        </td>
+                        <td>
+                            @if (item.CanExtend)
+                            {
+                                <form asp-action="ExtendLoan" asp-route-id="@item.LoanId" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-primary">Przedłuż (+14 dni)</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Brak możliwości przedłużenia</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+</div>
