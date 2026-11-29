@@ -283,7 +283,54 @@ namespace LibrarySystem.Controllers
 
             return View(model);
         }
+        // Queue
+        [HttpGet]
+        public IActionResult Queue()
+        {
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
+            if (!int.TryParse(userIdString, out int userId))
+            {
+                return Unauthorized();
+            }
+
+            var userQueue = InMemoryQueueList.QueueEntries
+                .Where(q => q.UserId == userId)
+                .ToList();
+
+            var model = userQueue.Select(q => new UserQueueViewModel
+            {
+                QueueId = q.Id,
+                Title = InMemoryBookList.Books.FirstOrDefault(b => b.Id == q.BookId)?.Title ?? "Nieznana",
+                Author = InMemoryBookList.Books.FirstOrDefault(b => b.Id == q.BookId)?.Author ?? "Nieznany",
+                JoinedAt = q.JoinedAt,
+                PositionInQueue = InMemoryQueueList.QueueEntries.Count(entry => entry.BookId == q.BookId && entry.JoinedAt <= q.JoinedAt)
+            })
+            .ToList();
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CancelQueue(int id)
+        {
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdString, out int userId))
+            {
+                return Unauthorized();
+            }
+            var entry = InMemoryQueueList.QueueEntries
+                .FirstOrDefault(q => q.Id == id && q.UserId == userId);
+            if (entry == null)
+            {
+                return NotFound();
+            }
+            // Usuwamy czytelnika z kolejki
+            InMemoryQueueList.QueueEntries.Remove(entry);
+            TempData["SuccessMessage"] = "Pomyślnie zrezygnowano z kolejki do książki.";
+            return RedirectToAction(nameof(Queue));
+        }
 
     }
 }

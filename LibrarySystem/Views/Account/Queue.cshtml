@@ -1,0 +1,70 @@
+﻿@model List<UserQueueViewModel>
+
+@{
+    ViewData["Title"] = "Moja kolejka";
+}
+
+<div class="container mt-4">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Moja kolejka</h2>
+            <p class="text-muted mb-0">Lista książek, na które oczekujesz w kolejce FIFO z powodu braku egzemplarzy w magazynie.</p>
+        </div>
+        <a asp-action="Profile" class="btn btn-outline-secondary btn-sm">
+            Powrót do profilu
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-light border text-muted p-4 text-center">
+            Nie oczekujesz aktualnie w kolejce na żadną książkę.
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Tytuł</th>
+                    <th>Autor</th>
+                    <th>Data zapisu</th>
+                    <th>Twoje miejsce</th>
+                    <th class="text-end">Akcja</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@item.Title</td>
+                        <td>@item.Author</td>
+                        <td>@item.JoinedAt.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            <span class="badge bg-primary">
+                                #@item.PositionInQueue w kolejce
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <form asp-action="CancelQueue" asp-route-id="@item.QueueId" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    Zrezygnuj
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+</div>
