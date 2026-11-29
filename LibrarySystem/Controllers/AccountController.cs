@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using LibrarySystem.Models.Enums;
 
 namespace LibrarySystem.Controllers
 {
@@ -119,8 +120,6 @@ namespace LibrarySystem.Controllers
             TempData["SuccessMessage"] = "Twój profil został pomyślnie zaktualizowany!";
             return RedirectToAction("Profile");
 
-
-
         }
 
         // Change password
@@ -129,6 +128,7 @@ namespace LibrarySystem.Controllers
         {
             return View();
         }
+
         [HttpPost]
         public IActionResult ChangePassword(ChangePasswordViewModel model)
         {
@@ -167,6 +167,61 @@ namespace LibrarySystem.Controllers
             return RedirectToAction("Profile");
         }
 
+        //Loans list 
+        [HttpGet]
+        public IActionResult Loans()
+        {
+            var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdString, out int userId))
+            {
+                return Unauthorized();
+            }
+
+            //DAŁOBY SIE DODAĆ ZAPYTANIE WHERE Z USERLOANS DO LIST, ALE TAK JEST PRZEJRZYSCIEJ
+            //wszystkie wyporzyczenia konkretnego jednego użytkownika
+
+            var userLoans = InMemoryLoanList.Loans.Where(l => l.UserId  == userId).ToList();
+
+            //lista ksiazek oczekującyhc na odebranie
+            var shelfList = userLoans
+               .Where(l => l.Status == LoanStatus.ReservedOnShelf)
+               .Select(l => new ShelfItemViewModel
+               {
+                   CopyId = l.Id,
+                   Title = InMemoryBookList.Books.FirstOrDefault(b => b.Id == l.BookId)?.Title ?? "Nieznana",
+                   Author = InMemoryBookList.Books.FirstOrDefault(b => b.Id == l.BookId)?.Author ?? "Nieznany",
+                   ReadyUntil = l.PickupDeadline ?? DateTime.Now
+
+               })
+               .ToList();
+
+            //lista ksiazek wypożyczonych 
+            var activeList = userLoans
+                .Where(l => l.Status == LoanStatus.Active)
+                .Select(l => new ActiveLoanViewModel
+                {
+                    LoanId = l.Id,
+                    Title = InMemoryBookList.Books.FirstOrDefault(b => b.Id == l.BookId)?.Title ?? "Nieznana",
+                    Author = InMemoryBookList.Books.FirstOrDefault(b => b.Id == l.BookId)?.Author ?? "Nieznany",
+                    DueDate = l.DueDate ?? DateTime.Now,
+                    CanExtend = (l.DueDate.HasValue && l.DueDate.Value > DateTime.Now)
+                })
+                .ToList();
+
+            var model = new UserLoansViewModel();
+
+            model.ShelfItems = shelfList;
+            model.ActiveLoans = activeList;
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public IActionResult Loans(int model)
+        {
+            return View();
+        }
 
     }
 }
