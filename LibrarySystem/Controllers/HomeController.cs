@@ -8,7 +8,12 @@ namespace LibrarySystem.Controllers
     {
         public IActionResult Index()
         {
-            return View();
+            var model = new LibrarySystem.Models.ViewModels.BookListViewModel
+            {
+                Books = LibrarySystem.Data.InMemoryBookList.Books
+            };
+
+            return View(model);
         }
 
         public IActionResult Privacy()

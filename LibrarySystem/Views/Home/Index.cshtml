@@ -1,8 +1,55 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model LibrarySystem.Models.ViewModels.BookListViewModel
+
+@{
+    ViewData["Title"] = "Katalog książek";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="catalog-header mb-4">
+    <div>
+        <p class="catalog-eyebrow">System Biblioteczny</p>
+        <h1 class="catalog-title">Katalog książek</h1>
+    </div>
+    <span class="badge rounded-pill text-bg-primary">@Model.Books.Count pozycji</span>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Query))
+{
+    <p class="text-muted mb-4">Wyniki wyszukiwania dla: <strong>@Model.Query</strong></p>
+}
+
+@if (!Model.Books.Any())
+{
+    <div class="alert alert-light border" role="alert">
+        Nie znaleziono książek pasujących do wyszukiwania.
+    </div>
+}
+
+<div class="row g-4">
+    @foreach (var book in Model.Books)
+    {
+        var imagePath = string.IsNullOrWhiteSpace(book.ImageFileName)
+            ? Url.Content("~/pictures/placeholder.svg")
+            : Url.Content($"~/pictures/{book.ImageFileName}");
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <article class="card book-card h-100">
+                <div class="book-cover-wrap">
+                    <img class="book-cover"
+                         src="@imagePath"
+                         alt="Okładka książki @book.Title"
+                         loading="lazy"
+                         onerror="this.onerror=null;this.src='@Url.Content("~/pictures/placeholder.svg")';" />
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <h2 class="book-title h5">@book.Title</h2>
+                    <p class="book-author mb-2">@book.Author</p>
+                    <p class="book-isbn mb-3"><span>ISBN:</span> @book.ISBN</p>
+                    <a class="btn btn-primary mt-auto"
+                       asp-controller="Books"
+                       asp-action="Details"
+                       asp-route-id="@book.Id">Zobacz szczegóły</a>
+                </div>
+            </article>
+        </div>
+    }
 </div>
