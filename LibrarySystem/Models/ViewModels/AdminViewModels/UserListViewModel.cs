@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Data;
 using LibrarySystem.Models.Enums;
-namespace LibrarySystem.Models.ViewModels.AdminViewModel;
+namespace LibrarySystem.Models.ViewModels.AdminViewModels;
 
 public class UserListViewModel
 {
