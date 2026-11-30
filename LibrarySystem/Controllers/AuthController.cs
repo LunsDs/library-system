@@ -16,10 +16,12 @@ namespace LibrarySystem.Controllers
         [HttpGet]
         public IActionResult Register()
         {
-            return View();
+            var model = new RegisterViewModel();
+            return View(model);
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Register(RegisterViewModel model)
         {
             if (!ModelState.IsValid)
@@ -27,6 +29,37 @@ namespace LibrarySystem.Controllers
                 return View(model);
             }
 
+            if (InMemoryUserList.Users.Any(u => u.Email.Equals(model.Email, StringComparison.OrdinalIgnoreCase)))
+            {
+                ModelState.AddModelError("Email", "Użytkownik o takim adresie e-mail już istnieje w systemie.");
+                return View(model);
+            }
+
+            if (InMemoryUserList.Users.Any(u => u.Username.Equals(model.Username, StringComparison.OrdinalIgnoreCase)))
+            {
+                ModelState.AddModelError("Username", "Użytkownik o takiej nazwie już istnieje.");
+                return View(model);
+            }
+
+            int nextId = 1;
+            if(InMemoryUserList.Users.Any())
+            {
+                nextId = InMemoryUserList.Users.Max(u => u.Id) + 1;
+            }
+
+            var newUser = new User
+            {
+                Id = nextId,
+                Username = model.Username,
+                Email = model.Email,
+                Password = model.Password,
+                IsApproved = false,
+                IsBlocked = false,
+                CreatedAt = DateTime.Now
+          
+            };
+
+            InMemoryUserList.Users.Add(newUser);
 
             return RedirectToAction("RegisterPending", "Auth");
         }
