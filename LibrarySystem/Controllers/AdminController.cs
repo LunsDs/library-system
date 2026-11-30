@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Authorization;
 using LibrarySystem.Models.ViewModels.AdminViewModel;
 using LibrarySystem.Data;
+using LibrarySystem.Models.Entities;
+using LibrarySystem.Models.Enums;
 
 namespace LibrarySystem.Controllers;
 
@@ -188,6 +190,82 @@ public class AdminController : Controller
         TempData["SuccessMessage"] = $"Zaktualizowano dane użytkownika {user.Username}";
         return RedirectToAction("Users");
         
+    }
+
+    // Employee List
+  
+    [HttpGet]
+    public IActionResult Employees()
+    {
+        var model = InMemoryUserList.Users
+            .Where(u => u.Role == UserRole.Librarian)
+            .Select(u => new UserListViewModel
+            {
+                Id = u.Id,
+                Username = u.Username,
+                Email = u.Email,
+                Role = u.Role,
+                IsBlocked = u.IsBlocked,
+                IsApproved = u.IsApproved
+            })
+            .ToList();
+
+        return View(model);
+    }
+
+    // Create Employee
+    [HttpGet]
+    public IActionResult CreateEmployee()
+    {
+        var model = new CreateEmployeeViewModel();
+        return View(model);
+    }
+
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult CreateEmployee(CreateEmployeeViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        if (InMemoryUserList.Users.Any(u => u.Email.Equals(model.Email, StringComparison.OrdinalIgnoreCase)))
+        {
+            ModelState.AddModelError("Email", "Użytkownik o takim adresie e-mail już istnieje w systemie.");
+            return View(model);
+        }
+
+        if (InMemoryUserList.Users.Any(u => u.Username.Equals(model.Username, StringComparison.OrdinalIgnoreCase)))
+        {
+            ModelState.AddModelError("Username", "Użytkownik o takiej nazwie już istnieje.");
+            return View(model);
+        }
+
+        int nextId = 1;
+
+        if (InMemoryUserList.Users.Any())
+        {
+            nextId = InMemoryUserList.Users.Max(u => u.Id) + 1;
+        }
+
+        var newEmployee = new User
+        {
+            Id = nextId,
+            Username = model.Username,
+            Email = model.Email,
+            Password = model.Password,
+            Role = UserRole.Librarian,
+            IsApproved = true,
+            IsBlocked = false,
+            CreatedAt = DateTime.Now
+        };
+
+        InMemoryUserList.Users.Add(newEmployee);
+
+        TempData["SuccessMessage"] = $"Pomyślnie utworzono konto pracownika: {newEmployee.Username}";
+        return RedirectToAction("Employees");
     }
 
 }

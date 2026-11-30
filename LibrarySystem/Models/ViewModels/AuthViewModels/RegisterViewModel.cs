@@ -5,6 +5,7 @@ namespace LibrarySystem.Models.ViewModels.AuthViewModels
     public class RegisterViewModel
     {
         [Required(ErrorMessage = "Nazwa użytkownika jest wymagana")]
+        [StringLength(50, MinimumLength = 3, ErrorMessage = "Nazwa użytkownika musi mieć od 3 do 50 znaków.")]
         [Display(Name ="Nazwa użytkownika")]
         public string Username { get; set; } = string.Empty;
 
@@ -14,13 +15,13 @@ namespace LibrarySystem.Models.ViewModels.AuthViewModels
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Hasło jest wymagane.")]
-        [StringLength(10, MinimumLength = 5, ErrorMessage = "Hasło w zakresie 5 do 10 znaków")]
+        [StringLength(100, MinimumLength = 6, ErrorMessage = "Hasło musi mieć co najmniej 6 znaków.")]
         [DataType(DataType.Password)]
         [Display(Name = "Hasło")]
         public string Password { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Podaj ponownie hasło")]
-        [StringLength(10, MinimumLength = 5, ErrorMessage = "Hasło w zakresie 5 do 10 znaków")]
+        [StringLength(100, MinimumLength = 6, ErrorMessage = "Hasło musi mieć co najmniej 6 znaków.")]
         [Compare("Password", ErrorMessage = "Hasła nie są identyczne.")]
         [DataType(DataType.Password)]
         [Display(Name = "Powtórz hasło")]
