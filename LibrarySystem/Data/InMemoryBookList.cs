@@ -3,12 +3,13 @@
 namespace LibrarySystem.Data;
 
 public static class InMemoryBookList
+
 {
     public static List<Book> Books = new List<Book>
     {
-        new Book { Id = 1, Title = "Czysty Kod (Clean Code)", Author = "Robert C. Martin", ISBN = "978-83-283-0234-1" },
-        new Book { Id = 2, Title = "Wzorce Projektowe (Design Patterns)", Author = "Gang of Four (GoF)", ISBN = "978-83-246-2662-5" },
-        new Book { Id = 3, Title = "ASP.NET Core w akcji", Author = "Andrew Lock", ISBN = "978-83-283-7123-1" },
-        new Book { Id = 4, Title = "Pragmatyczny Programista", Author = "Andrew Hunt, David Thomas", ISBN = "978-83-283-6523-0" }
+        new Book { Id = 1, Title = "Bob Budowniczy", Author = "Bob B. Budowniczy", ISBN = "000-00-000-0000-1", ImageFileName = "Bob_the_builder.jpg" },
+        new Book { Id = 2, Title = "Bob Budowniczowy", Author = "Bobiusz Bober Budowniczowy", ISBN = "000-00-000-0000-2", ImageFileName = "Bob_the_builder.jpg" },
+        new Book { Id = 3, Title = "Bob Wybudowany", Author = "Bobby Williams Siekierka", ISBN = "000-00-000-0000-3", ImageFileName = "Bob_the_builder.jpg" },
+        new Book { Id = 4, Title = "Bob Zburzony", Author = "Bobik Hobo Bobiszon", ISBN = "000-00-000-0000-4", ImageFileName = "Bob_the_builder.jpg" }
     };
 }
