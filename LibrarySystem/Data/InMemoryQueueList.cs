@@ -12,6 +12,20 @@ public static class InMemoryQueueList
             UserId = 1,
             BookId = 4,
             JoinedAt = DateTime.Now.AddDays(-3)
+        },
+        new BookQueueEntry
+        {
+            Id = 2,
+            UserId = 2,
+            BookId = 4,
+            JoinedAt = DateTime.Now.AddDays(-3)
+        },
+        new BookQueueEntry
+        {
+            Id = 3,
+            UserId = 3, 
+            BookId = 4,
+            JoinedAt = DateTime.Now.AddDays(-1)
         }
     };
 }

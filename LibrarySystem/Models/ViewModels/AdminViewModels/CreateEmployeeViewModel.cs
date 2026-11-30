@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace LibrarySystem.Models.ViewModels.AdminViewModel;
+namespace LibrarySystem.Models.ViewModels.AdminViewModels;
 
 public class CreateEmployeeViewModel
 {

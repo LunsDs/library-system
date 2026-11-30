@@ -42,6 +42,32 @@ public static class InMemoryLoanList
             DueDate = DateTime.Now.AddMonths(-1),
             ReturnDate = DateTime.Now.AddMonths(-1).AddDays(5),
             PenaltyAmount = 0.0m
+        },
+         new Loan
+        {
+            Id = 5,
+            UserId = 3,
+            BookId = 1,
+            Status = LoanStatus.ReservedOnShelf,
+            PickupDeadline = DateTime.Now.AddDays(2) 
+        },
+        new Loan
+        {
+            Id = 6,
+            UserId = 3,
+            BookId = 2,
+            Status = LoanStatus.Active,
+            DueDate = DateTime.Now.AddDays(10) 
+        },
+        new Loan
+        {
+            Id = 7,
+            UserId = 3,
+            BookId = 3,
+            Status = LoanStatus.Returned,
+            DueDate = DateTime.Now.AddDays(-10),
+            ReturnDate = DateTime.Now.AddDays(-12),
+            PenaltyAmount = 0.0m 
         }
     };
 }

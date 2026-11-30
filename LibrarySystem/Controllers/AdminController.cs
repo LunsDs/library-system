@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using LibrarySystem.Models.ViewModels.AdminViewModel;
+using LibrarySystem.Models.ViewModels.AdminViewModels;
 using LibrarySystem.Data;
 using LibrarySystem.Models.Entities;
 using LibrarySystem.Models.Enums;

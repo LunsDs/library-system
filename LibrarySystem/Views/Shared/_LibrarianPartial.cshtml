@@ -1,0 +1,6 @@
+﻿@if (User.IsInRole(UserRole.Admin.ToString()) || User.IsInRole(UserRole.Librarian.ToString()))
+{
+    <li class="nav-item">
+        <a class="nav-link text-dark" asp-controller="Librarian" asp-action="Index">Panel Bibliotekarza</a>
+    </li>
+}
