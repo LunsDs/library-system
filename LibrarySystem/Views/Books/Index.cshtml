@@ -1,4 +1,4 @@
-@model LibrarySystem.Models.ViewModels.BookListViewModel
+@model LibrarySystem.Models.ViewModels.CatalogViewModels.BookListViewModel
 
 @{
     ViewData["Title"] = "Katalog książek";
@@ -11,6 +11,20 @@
     </div>
     <span class="badge rounded-pill text-bg-primary">@Model.Books.Count pozycji</span>
 </div>
+
+@if (Model.Tags.Count > 0)
+{
+    <nav id="tag-top" class="mb-4" aria-label="Filtruj książki po tagach">
+        <span class="me-2 fw-semibold">Tagi:</span>
+        <a class="badge rounded-pill tag-top me-1 text-decoration-none"
+           asp-controller="Books" asp-action="Index" asp-route-query="@Model.Query">Wszystkie</a>
+        @foreach (var tag in Model.Tags)
+        {
+            <a class="badge rounded-pill tag-top me-1 text-decoration-none"
+               asp-controller="Books" asp-action="Index" asp-route-query="@Model.Query" asp-route-tag="@tag">@tag</a>
+        }
+    </nav>
+}
 
 @if (!string.IsNullOrWhiteSpace(Model.Query))
 {
@@ -27,15 +41,11 @@
 <div class="row g-4">
     @foreach (var book in Model.Books)
     {
-        var imagePath = string.IsNullOrWhiteSpace(book.ImageFileName)
-            ? Url.Content("~/pictures/placeholder.svg")
-            : Url.Content($"~/pictures/{book.ImageFileName}");
-
         <div class="col-12 col-sm-6 col-lg-3">
             <article class="card book-card h-100">
                 <div class="book-cover-wrap">
                     <img class="book-cover"
-                         src="@imagePath"
+                         src="@book.ImageUrl"
                          alt="Okładka książki @book.Title"
                          loading="lazy"
                          onerror="this.onerror=null;this.src='@Url.Content("~/pictures/placeholder.svg")';" />
@@ -43,7 +53,21 @@
                 <div class="card-body d-flex flex-column">
                     <h2 class="book-title h5">@book.Title</h2>
                     <p class="book-author mb-2">@book.Author</p>
-                    <p class="book-isbn mb-0"><span>ISBN:</span> @book.ISBN</p>
+                    <p class="book-isbn mb-2"><span>ISBN:</span> @book.ISBN</p>
+                    @if (book.Tags.Count > 0)
+                    {
+                        <div id="tag-card-@book.Id" class="d-flex flex-wrap gap-1" aria-label="Tagi książki">
+                            @foreach (var tag in book.Tags)
+                            {
+                                <a class="badge tag-card rounded-pill text-decoration-none"
+                                   asp-controller="Books" asp-action="Index" asp-route-query="@Model.Query" asp-route-tag="@tag">@tag</a>
+                            }
+                        </div>
+                    }
+                    <a class="btn btn-primary mt-auto"
+                       asp-controller="Books"
+                       asp-action="Details"
+                       asp-route-id="@book.Id">Zobacz szczegóły</a>
                 </div>
             </article>
         </div>
