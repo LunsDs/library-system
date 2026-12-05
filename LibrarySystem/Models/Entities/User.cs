@@ -1,6 +1,6 @@
 ﻿using LibrarySystem.Models.Enums;
-namespace LibrarySystem.Models.Entities;
 
+namespace LibrarySystem.Models.Entities;
 public class User
 {
     public int Id { get; set; }
@@ -11,4 +11,8 @@ public class User
     public bool IsApproved { get; set; } = true;
     public bool IsBlocked { get; set; } = false;
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    //Relacje
+    public ICollection<Loan> Loans { get; set; } = new List<Loan>();
+    public ICollection<BookQueueEntry> QueueEntries { get; set; } = new List<BookQueueEntry>();
 }

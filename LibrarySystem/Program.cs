@@ -1,10 +1,15 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
-
+using LibrarySystem.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Rejestracja i połączenie z bazą danych
+builder.Services.AddDbContext<LibraryDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Dodanie obsługi uwierzytelniania ciasteczkami (szyfrowanie danych i odpornośc ciasteczka na skrypty JavaScript) można to porwónać do JWT + httponlycookie z expressu.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
