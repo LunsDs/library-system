@@ -1,15 +1,25 @@
 ﻿using LibrarySystem.Data;
+using LibrarySystem.Models.Entities;
 using LibrarySystem.Models.ViewModels.CatalogViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace LibrarySystem.Controllers
 {
     public class BooksController : Controller
     {
-        [HttpGet]
-        public IActionResult Index(string? query, string? tag)
+        private readonly LibraryDbContext _dbContext;
+
+        public BooksController(LibraryDbContext dbContext)
         {
-            IEnumerable<LibrarySystem.Models.Entities.Book> books = InMemoryBookList.Books;
+            _dbContext = dbContext;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Index(string? query, string? tag)
+        {
+            var allBooks = await _dbContext.Books.AsNoTracking().ToListAsync();
+            IEnumerable<Book> books = allBooks;
 
             if (!string.IsNullOrWhiteSpace(query))
             {
@@ -38,7 +48,7 @@ namespace LibrarySystem.Controllers
                         : Url.Content($"~/pictures/{book.ImageFileName}"),
                     Tags = book.Tags.ToList()
                 }).ToList(),
-                Tags = InMemoryBookList.Books
+                Tags = allBooks
                     .SelectMany(book => book.Tags)
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(bookTag => bookTag)
@@ -51,9 +61,9 @@ namespace LibrarySystem.Controllers
         }
 
         [HttpGet]
-        public IActionResult Details(int id)
+        public async Task<IActionResult> Details(int id)
         {
-            var book = InMemoryBookList.Books.FirstOrDefault(book => book.Id == id);
+            var book = await _dbContext.Books.AsNoTracking().FirstOrDefaultAsync(book => book.Id == id);
             if (book is null)
             {
                 return NotFound();
